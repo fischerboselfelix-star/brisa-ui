@@ -322,7 +322,7 @@
   function rad(g) { return g * Math.PI / 180; }
 
 
-  /* Fondo opcional (Cascada y Rodillo): data-fondo="primera" usa la primera foto de la galería como fondo
+  /* Fondo opcional (Cascada, Rodillo, Anillo y Corona): data-fondo="primera" usa la primera foto de la galería como fondo
      (y ya no sale como tarjeta); también acepta la dirección de una imagen. */
   function ponerFondo(ctx) {
     var v = ctx.root.getAttribute('data-fondo');
@@ -484,6 +484,7 @@
 
   /* ---------- BR-009 Anillo: aro horizontal de tarjetas visto desde arriba ---------- */
   PIEZAS.anillo = function (ctx) {
+    ponerFondo(ctx);
     var vel = ctx.num('data-velocidad', 14); // grados por segundo
     var lista = repetir(ctx.fotos, 8, 14), N = lista.length, paso = 360 / N; // con 8 o más fotos no se repite ninguna
     var escena = el('div', 'b-escena', ctx.int);
@@ -507,6 +508,7 @@
 
   /* ---------- BR-010 Corona: aro de fotos que gira y se balancea en 3D ---------- */
   PIEZAS.corona = function (ctx) {
+    ponerFondo(ctx);
     var vel = ctx.num('data-velocidad', 9);
     var lista = repetir(ctx.fotos, 6, 12), N = lista.length, paso = 360 / N; // con 6 o más fotos no se repite ninguna
     var escena = el('div', 'b-escena', ctx.int);
