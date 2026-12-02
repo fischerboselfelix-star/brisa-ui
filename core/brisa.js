@@ -122,14 +122,18 @@
   }
   function reiniciar(root) { root.removeAttribute('data-brisa-listo'); iniciar(root); }
   function todos() { Array.prototype.forEach.call(document.querySelectorAll('.brisa[data-brisa]'), iniciar); }
+  // Ritmo global: todas las piezas animadas van un 15 % más rápido que en la v1.1 (1 = ritmo original).
+  // Cada pieza puede cambiarlo con data-ritmo="1" (original), "1.3" (más rápido)…
+  var RITMO = 1.15;
   // Bucle por fotogramas que se para solo cuando la pieza desaparece o se reinicia
   function bucle(ctx, paso) {
+    var ritmo = parseFloat(ctx.root.getAttribute('data-ritmo')) || RITMO;
     var ult = null;
     (function f(t) {
       if (!ctx.vivo()) return;
       // el primer fotograma puede llegar con una marca de tiempo anterior: nunca restamos tiempo
       var dt = ult === null ? 0 : Math.max(0, Math.min(t - ult, 100)); ult = t;
-      paso(ctx.activo() ? dt : 0);
+      paso(ctx.activo() ? dt * ritmo : 0);
       requestAnimationFrame(f);
     })(performance.now());
   }
@@ -231,7 +235,7 @@
 
   /* ---------- CM-004 Baraja: pila de postales ---------- */
   PIEZAS.baraja = function (ctx) {
-    var cada = ctx.num('data-cambio', 3.6) * 1000, dur = 1400;
+    var cada = ctx.num('data-cambio', 3.6) * 1000, dur = 1400; // dur en tiempo de la pieza (ya acelerado); la transición CSS dura 1.2 s
     var lista = ctx.fotos.slice(); while (lista.length < 4) lista = lista.concat(ctx.fotos);
     var cartas = lista.slice(0, 8).map(function (f) {
       var c = el('div', 'b-carta', ctx.int); foto(f, c);
@@ -293,7 +297,7 @@
       var r = ctx.root.getBoundingClientRect(), vh = window.innerHeight || 800, p;
       if (ctx.root.hasAttribute('data-auto')) {
         // Modo automático (demos y vídeos): se monta, se queda, se desmonta, en bucle de 7 s
-        var c = (performance.now() - (ctx.t0 || (ctx.t0 = performance.now()))) % 7000;
+        var c = ((performance.now() - (ctx.t0 || (ctx.t0 = performance.now()))) * (parseFloat(ctx.root.getAttribute('data-ritmo')) || RITMO)) % 7000;
         p = c < 3000 ? ease(c / 3000) : c < 5800 ? 1 : 1 - ease((c - 5800) / 1200);
       } else {
         // 0 cuando el bento asoma por abajo · 1 cuando su centro llega a la mitad de la pantalla
@@ -518,7 +522,9 @@
       t += dt;
       var W = ctx.int.clientWidth, H = ctx.int.clientHeight;
       if (!W || !H) return;
-      var s = t / 1000, R = Math.min(W, H) * .3, lado = R * .62;
+      var s = t / 1000, R = Math.min(W, H) * .33;
+      // tarjetas grandes: con pocas fotos (6-8) crecen hasta 0,72 del radio (un 30 % más que en la v1.1); con muchas, nunca menos que en la v1.1
+      var lado = Math.max(Math.min(W, H) * .186, Math.min(R * .72, 2 * Math.PI * R / N * .8));
       ctx.int.style.perspective = (Math.min(W, H) * 2.2) + 'px';
       escena.style.transform = 'rotateX(' + (16 * Math.sin(s * .45)) + 'deg) rotateY(' + (24 * Math.sin(s * .3 + 1)) + 'deg)';
       var giro = s * vel;
